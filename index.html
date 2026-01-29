@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Responsive Image Gallery</title>
+<link rel="icon" type="image/x-icon" href="images/favicon.png">
+
+
+<style>
+/* ---------------- RESET ---------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* ---------------- BODY ---------------- */
+body {
+  background: #0f172a;
+  color: #fff;
+}
+
+/* ---------------- HERO ---------------- */
+.hero {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  background: linear-gradient(120deg, #1e293b, #020617);
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  margin-bottom: 1rem;
+}
+
+.hero p {
+  max-width: 600px;
+  opacity: 0.85;
+}
+
+/* ---------------- FILTER BUTTONS ---------------- */
+.filters {
+  text-align: center;
+  margin: 2rem 0;
+}
+
+.filters button {
+  background: #1e293b;
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  margin: 0.3rem;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.filters button:hover,
+.filters button.active {
+  background: #38bdf8;
+  color: #020617;
+}
+
+/* ---------------- GALLERY ---------------- */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.2rem;
+  padding: 2rem;
+}
+
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+/* Hover Effects */
+.gallery-item:hover img {
+  transform: scale(1.15);
+}
+
+.gallery-item::after {
+  content: "View";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  opacity: 0;
+  transition: 0.4s;
+}
+
+.gallery-item:hover::after {
+  opacity: 1;
+}
+
+/* ---------------- LIGHTBOX ---------------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.lightbox img {
+  max-width: 90%;
+  max-height: 80vh;
+  border-radius: 12px;
+}
+
+.lightbox span {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  font-size: 3rem;
+  cursor: pointer;
+  user-select: none;
+  padding: 1rem;
+}
+
+.prev { left: 10px; }
+.next { right: 10px; }
+
+/* ---------------- RESPONSIVE ---------------- */
+@media (max-width: 600px) {
+  .nav {
+    font-size: 2.2rem;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h1>Stunning Image Gallery</h1>
+    <p>Explore breathtaking visuals with smooth animations, lightbox viewing, and category filters.</p>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filters">
+  <button class="active" data-filter="all">All</button>
+  <button data-filter="nature">Nature</button>
+  <button data-filter="city">City</button>
+  <button data-filter="people">People</button>
+</div>
+
+<!-- GALLERY -->
+<section class="gallery">
+  <div class="gallery-item nature"><img src="images/nature1.jpg"></div>
+  <div class="gallery-item city"><img src="images/city1.jpg"></div>
+  <div class="gallery-item people"><img src="images/people1.jpg"></div>
+  <div class="gallery-item nature"><img src="images/nature2.jpg"></div>
+  <div class="gallery-item city"><img src="images/city2.jpg"></div>
+  <div class="gallery-item people"><img src="images/people2.jpg"></div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox">
+  <span>&times;</span>
+  <div class="nav prev">&#10094;</div>
+  <img src="" alt="">
+  <div class="nav next">&#10095;</div>
+</div>
+
+<script>
+/* ---------------- LIGHTBOX ---------------- */
+const galleryItems = document.querySelectorAll('.gallery-item img');
+const lightbox = document.querySelector('.lightbox');
+const lightboxImg = lightbox.querySelector('img');
+const closeBtn = lightbox.querySelector('span');
+const nextBtn = lightbox.querySelector('.next');
+const prevBtn = lightbox.querySelector('.prev');
+
+let currentIndex = 0;
+
+galleryItems.forEach((img, index) => {
+  img.addEventListener('click', () => {
+    currentIndex = index;
+    showLightbox();
+  });
+});
+
+function showLightbox() {
+  lightbox.style.display = 'flex';
+  lightboxImg.src = galleryItems[currentIndex].src;
+}
+
+closeBtn.onclick = () => lightbox.style.display = 'none';
+
+nextBtn.onclick = () => {
+  currentIndex = (currentIndex + 1) % galleryItems.length;
+  showLightbox();
+};
+
+prevBtn.onclick = () => {
+  currentIndex = (currentIndex - 1 + galleryItems.length) % galleryItems.length;
+  showLightbox();
+};
+
+/* ---------------- FILTERS ---------------- */
+const filterButtons = document.querySelectorAll('.filters button');
+const items = document.querySelectorAll('.gallery-item');
+
+filterButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const filter = btn.dataset.filter;
+
+    items.forEach(item => {
+      item.style.display =
+        filter === 'all' || item.classList.contains(filter)
+        ? 'block'
+        : 'none';
+    });
+  });
+});
+</script>
+
+</body>
+</html>
